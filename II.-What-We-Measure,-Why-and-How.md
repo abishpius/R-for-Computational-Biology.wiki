@@ -11,3 +11,9 @@
 
 ## DNA: chromosomes, replication, SNPs and other variants
 * Single Nucleotide Polymorphism: a single base in the genome that often differs between individuals and may cause phenotypic differences
+
+## Gene Expression
+* In a typical somatic human cell, before DNA replication, there are 2 copies of DNA for most genes. RNA copy for gene varies.
+* Humans are a diploid species, meaning the somatic cells typically contain two copies of the autosomal (not X or Y) chromosomes, before S phase in which the chromosomes are duplicated.
+* The number of copies of RNA depends on how much the gene is being transcribed. “Housekeeping genes” such as those used to make ribosomal or transfer RNA are transcribed at a high rate, while others, such as mRNA for some transcription factors, are transcribed less frequently. Some genes are not transcribed at all in certain cell types.
+* Genetic information, such as single nucleotide polymorphisms, have a chance of being transmitted across generations. mRNA transcripts and proteins such as transcription factors degrade over time and, most importantly, do not replicate themselves. In other words, DNA (not proteins or RNA) is known as the main molecule of genetic inheritance. (Side note: There are cases of mRNA and proteins being temporarily inherited, for example the mRNA which are in the egg cell at the moment it is fertilized by the sperm cell.)
