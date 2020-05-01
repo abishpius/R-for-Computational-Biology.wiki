@@ -8,3 +8,6 @@
 * DNA encodes all of the information for making proteins, the building blocks of life. Messages within the DNA are transcribed into RNA, which is then translated into protein.
 * Phenotypic variation depends on differences in the DNA and also on differences in which parts of the DNA are expressed as proteins.
 * We use genomic technologies to measure differences in DNA and gene expression, such as changes in the sequence or amounts of expression, and relate those changes to phenotypic variation.
+
+## DNA: chromosomes, replication, SNPs and other variants
+* Single Nucleotide Polymorphism: a single base in the genome that often differs between individuals and may cause phenotypic differences
