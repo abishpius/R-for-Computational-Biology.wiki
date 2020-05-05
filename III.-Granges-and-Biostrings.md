@@ -139,3 +139,85 @@ plotGRanges(resize(gir,1), xlim=c(0,60),col="green")
 plotGRanges(flank(gir,3), xlim=c(0,60), col="purple")
 plotGRanges(flank(gir,2,start=FALSE), xlim=c(0,60), col="brown")
 ```
+
+# Using GRanges for Genomic Analysis
+## Finding Overlaps
+```R
+# load packages
+library(GenomicFeatures)
+library(GenomicRanges)
+library(IRanges)
+library(ERBS)
+
+# load ESRRA ChIP data
+data(HepG2)
+data(GM12878)
+
+browseVignettes("GenomicRanges")
+
+# find binding sites common to both HepG2 and GM12878
+?findOverlaps
+# for each row in query, return overlapping row in subject
+res = findOverlaps(HepG2, GM12878)
+class(res)
+res
+
+# ranges from the query for which we found a hit in the subject
+index = queryHits(res)
+erbs = HepG2[index,]
+erbs
+
+# extract only the ranges
+granges(erbs)
+erbs
+```
+## Genes as GRanges
+```R
+## before video, run code from previous video AND these commands:
+res = findOverlaps(HepG2,GM12878)
+erbs = HepG2[queryHits(res)]
+erbs = granges(erbs)
+
+# define human genes
+library(Homo.sapiens)
+ghs = genes(Homo.sapiens)
+ghs
+
+# learn about the precede function (and related functions like follow)
+?precede
+
+# for each range in erbs, find the closest preceding range in ghs
+index = precede(erbs, ghs)
+ghs[index[1:3]]
+erbs[1:3]    # note result is strand-aware
+```
+## Finding the Nearest Gene
+```R
+# distance between binding sites and nearest preceding genes
+distance(erbs, ghs[index])
+
+# find transcription start site nearest to each binding site
+tssgr = resize(ghs, 1)
+tssgr
+
+# distance between binding site and nearest TSS
+d = distanceToNearest(erbs, tssgr)
+queryHits(d)
+dists = values(d)$distance
+hist(dists, nc=100, xlim=c(0,100000))
+
+index = subjectHits(d)[dists < 1000]
+index
+```
+# Annotating Genes
+```R
+# use select function to query Homo sapiens database
+tssgr[index,]
+keytypes(Homo.sapiens)
+keys = as.character(values(tssgr[index])$GENEID)
+columns(Homo.sapiens)
+res = select(Homo.sapiens, keys = keys,
+             columns = c("SYMBOL", "GENENAME"), keytype="GENEID")
+res[1:2,]
+```
+
