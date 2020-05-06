@@ -209,7 +209,7 @@ hist(dists, nc=100, xlim=c(0,100000))
 index = subjectHits(d)[dists < 1000]
 index
 ```
-# Annotating Genes
+## Annotating Genes
 ```R
 # use select function to query Homo sapiens database
 tssgr[index,]
