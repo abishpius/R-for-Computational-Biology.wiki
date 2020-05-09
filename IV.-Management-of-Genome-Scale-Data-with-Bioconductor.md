@@ -291,3 +291,28 @@ plot(assay(so1)[,2], assay(so2)[,1], xlim=c(0,5000), ylim=c(0,5000),
 abline(0,1)
 abline(0,.5)
 ```
+
+# Public Data Repositories
+## GEOquery: Accessing 1000s of microarray experiments at NCBI
+```R
+library(GEOquery)
+glioMA = getGEO("GSE78703")[[1]]
+glioMA
+
+names(pData(glioMA))    # variable names
+glioMA$molecule_ch1    # molecule being assayed (RNA)
+table(glioMA$`treated with:ch1`, glioMA$`cell type:ch1`)    # experimental variables
+```
+## Array Oriented Notation
+```R
+library(hgu133plus2.db)
+hgu133plus2.db
+
+library(hgu133plus2probe)
+head(hgu133plus2probe)
+dim(hgu133plus2probe)
+
+
+select(hgu133plus2.db, keytype="PROBEID", 
+       columns=c("SYMBOL", "GENENAME", "PATH", "MAP"), keys="1007_s_at")
+```
