@@ -79,3 +79,78 @@ utx = transcripts(txdb)    # UCSC is smaller
 # table of biological types of transcripts
 table(alltx$tx_biotype)
 ```
+# AnnotationHub, liftOver, and rtracklayer
+## AnnotationHub: finding and caching important annotation
+AnnotationHub is a central hub for genomic annotation files maintained by the Bioconductor community. The resource includes annotation files from resources like UCSC, ENSEMBL, and the Broad Institute, and can be accessed using the **AnnotationHub** package. **AnnotationHub** allows you to search and download these resources from inside your R session.
+```R
+library(AnnotationHub)
+ah <- AnnotationHub()
+ah
+
+length(unique(ah$species))
+
+ah_human <- subset(ah, species == "Homo sapiens")
+ah_human
+
+query(ah, "HepG2")
+query(ah, c("HepG2", "H3K4me3"))
+hepg2 <- query(ah, "HepG2")
+hepg2_h3k4me3 <- query(hepg2, c("H3K4me3"))
+hepg2_h3k4me3
+hepg2_h3k4me3$tags
+
+display(query(ah, "HepG2"))
+
+e118_broadpeak <- query(hepg2_h3k4me3, c("E118", "broadPeak"))
+id <- e118_broadpeak$ah_id
+id
+
+hepg2_h3k4me3_broad <- ah[["AH29728"]]
+hepg2_h3k4me3_broad
+alt_format <- ah[[id]]
+identical(hepg2_h3k4me3_broad, alt_format)
+```
+## liftOver: Translating between reference builds
+Genomic annotations are typically defined for a fixed genome build. For human annotations, this is often hg19. When an analysis is performed using a different genome build, annotations must first be translated to the coordinates of the new build before they can be used. This process of translating between builds is called lifting. In Bioconductor, lifting is implemented in the **liftOver()** function of the **rtracklayer** package. This tutorial will walk you through using **liftOver()** to lift features from one genome build to another. In this example, we will move features from genome build hg38 to hg19.
+```R
+# learn about liftOver from rtracklayer
+library(rtracklayer)
+?liftOver
+
+# chromosome 1 gene locations in hg38
+library(TxDb.Hsapiens.UCSC.hg38.knownGene)
+tx38 <- TxDb.Hsapiens.UCSC.hg38.knownGene
+seqlevels(tx38, pruning.mode="coarse") = "chr1"
+g1_38 <- genes(tx38)
+
+# download the hg38 to hg19 chain file
+library(AnnotationHub)
+ah <- AnnotationHub()
+ah.chain <- subset(ah, rdataclass == "ChainFile" & species == "Homo sapiens")
+query(ah.chain, c("hg19", "hg38"))
+ch <- ah[["AH14108"]]
+
+# perform the liftOver
+g1_19L <- liftOver(g1_38, ch)
+g1_19L
+```
+## Data import and export with rtracklayer
+The **rtracklayer** package parses data into common formats so they can be easily used as annotation in future analysis.
+```R
+library(devtools)
+install_github("genomicsclass/ERBS")    # install ERBS package
+
+f1 = dir(system.file("extdata",package="ERBS"), full=TRUE)[1]    # access data
+readLines(f1, 4)    # look at a few lines
+
+library(rtracklayer)
+imp = import(f1, format="bedGraph")    # import as bedGraph format
+imp
+
+genome(imp)    # genome identifier tag not set, but you should set it
+genome(imp) = "hg19"    # set genome
+genome(imp)
+
+export(imp, "demoex.bed")    # export as BED format  
+cat(readLines("demoex.bed", n=5), sep="\n")    # check output file
+```
