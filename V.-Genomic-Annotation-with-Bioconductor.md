@@ -154,3 +154,70 @@ genome(imp)
 export(imp, "demoex.bed")    # export as BED format  
 cat(readLines("demoex.bed", n=5), sep="\n")    # check output file
 ```
+# Annotation Tools for Systems Biology
+
+## OrgDb: unified organism-specific annotation for systems biology
+Packages named org.*.eg.db collect information at the gene level with links to location, protein product identifiers, KEGG pathway and GO terms, PMIDs of papers mentioning genes, and to identifiers for other annotation resources.
+```R
+# load human OrgDb and inspect available keys
+library(org.Hs.eg.db)
+org.Hs.eg.db
+keytypes(org.Hs.eg.db) # columns() gives same answer
+
+# load GO.db and inspect available terms
+library(GO.db)
+allterms = keys(GO.db, keytype="TERM")
+allterms[1:5]
+
+# find GOID (gene ontology tag) for ribosome biogenesis
+select(GO.db,  keys = "ribosome biogenesis", keytype="TERM", columns="GOID")
+
+# find symbols for genes involved in ribosome biogenesis 
+select(org.Hs.eg.db, keys = "GO:0042254", keytype="GO", columns="SYMBOL")
+
+# you can pull out multiple columns at once
+select(org.Hs.eg.db, keys = "GO:0042254", keytype="GO", columns=c("SYMBOL", "ENTREZID"))
+
+# find gene ontology tags for related to ZNF658, which has the specified ENTREZID
+select(org.Hs.eg.db, keys= "26149", keytype="ENTREZID", columns="GO")
+
+# save GO tags to a character vector
+select(org.Hs.eg.db, keys= "26149", keytype="ENTREZID", columns="GO")$"GO"
+myk = .Last.value
+
+# identify biological processes ZNF658 is involved in
+select(GO.db, keys=myk, columns="TERM")
+```
+## Using Kyoto Encyclopedia of Genes and Genomes (KEGG)
+```R
+# load KEGGREST package and inspect organism-specific gene pathways
+library(KEGGREST)
+brca2K = keggGet("hsa:675")    # reference to a specific gene
+names(brca2K[[1]])
+brpat = keggGet("path:hsa05212")    # info on a pathway
+brpat[[1]]$GENE[seq(1,132,2)] # entrez gene ids for pathway
+
+# inspect some entrez ids
+select(org.Hs.eg.db, keys="5888", keytype="ENTREZID", columns ="SYMBOL")
+select(org.Hs.eg.db, keys="675", keytype="ENTREZID", columns ="SYMBOL")
+
+# diagram showing structure of network
+library(png)
+library(grid)
+brpng = keggGet("hsa05212", "image")
+grid.raster(brpng)
+```
+## Using EMBL Ontology Lookup Service with rols
+```R
+library(rols)
+oo = Ontologies()
+oo
+oo[[1]]
+
+glis = OlsSearch("glioblastoma")
+glis
+res = olsSearch(glis)
+resdf = as(res, "data.frame") # get content
+resdf[1:4,1:4]
+resdf[1,5]  # full description for one instance
+```
